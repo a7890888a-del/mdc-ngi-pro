@@ -1,0 +1,22 @@
+services:
+  ngi:
+    image: ${MDC_IMAGE:-ghcr.io/example/mdc-ngi-pro:latest}
+    user: "0:0"
+    ports:
+      - "${PORT:-19218}:19218"
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      - ${DATA_DIR:-./data}:/data
+      - ${DOWNLOADS_DIR:-./downloads}:/downloads
+      - ${MOVIES_DIR:-./movies}:/movies
+    stop_grace_period: 40s
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import socket,sys;s=socket.socket();s.settimeout(2);sys.exit(0 if s.connect_ex(('127.0.0.1',19217))==0 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 150s

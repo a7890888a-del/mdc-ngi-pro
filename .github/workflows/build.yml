@@ -1,0 +1,80 @@
+name: build-and-push
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - Dockerfile
+      - scripts/patch_auto.py
+      - .github/workflows/build.yml
+  schedule:
+    - cron: "0 3 * * 1"   # 每周一自动跟一次官方最新版
+
+env:
+  BASE_IMAGE: leolitaly/mdc-ngi:latest
+  IMAGE: ghcr.io/${{ github.repository_owner }}/mdc-ngi-pro
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 拉官方镜像并提取后端二进制
+        run: |
+          set -eux
+          docker pull "$BASE_IMAGE"
+          cid=$(docker create "$BASE_IMAGE")
+          mkdir -p .build
+          docker cp "$cid:/opt/mdc/builtin/backend/mdc-ngi" .build/mdc-ngi.bin
+          docker rm -f "$cid"
+          ls -l .build/mdc-ngi.bin
+
+      - name: 按字节特征打补丁
+        run: |
+          set -eux
+          python3 scripts/patch_auto.py .build/mdc-ngi.bin .build/mdc-ngi.patched
+          # 断言三处补丁确实写进去了
+          python3 - <<'PY'
+          import sys
+          d = open(".build/mdc-ngi.patched", "rb").read()
+          checks = [(0x2c0b920, "b00090"), (0x2c0b97f, "90909090"), (0x2c0c127, "b00190")]
+          bad = []
+          for off, want in checks:
+              got = d[off:off + len(want) // 2].hex()
+              ok = got == want
+              print(f"{off:#x}: {got} {'OK' if ok else 'MISMATCH (期望 '+want+')'}")
+              if not ok:
+                  bad.append(off)
+          if bad:
+              print("补丁校验失败，可能官方改版需要重新定位特征:", bad)
+              sys.exit(1)
+          PY
+
+      - name: 登录 ghcr
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 构建并推送
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.description=MDC-NGi PRO unlocked overlay image

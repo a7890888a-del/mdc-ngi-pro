@@ -1,0 +1,8 @@
+.build/
+data/
+downloads/
+movies/
+.env
+guard.log
+*.bin
+*.patched
