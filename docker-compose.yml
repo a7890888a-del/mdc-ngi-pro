@@ -1,6 +1,6 @@
 services:
   ngi:
-    image: ${MDC_IMAGE:-ghcr.io/example/mdc-ngi-pro:latest}
+    image: ${MDC_IMAGE:-ghcr.io/a7890888a-del/mdc-ngi-pro:latest}
     user: "0:0"
     ports:
       - "${PORT:-19218}:19218"

@@ -5,7 +5,7 @@
 set -u
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 BASE=${BASE:-leolitaly/mdc-ngi:latest}
-IMAGE=${MDC_IMAGE:-ghcr.io/example/mdc-ngi-pro:latest}
+IMAGE=${MDC_IMAGE:-ghcr.io/a7890888a-del/mdc-ngi-pro:latest}
 PORT=${PORT:-19218}
 BIN=/opt/mdc/builtin/backend/mdc-ngi
 LOG=$HERE/guard.log
@@ -42,7 +42,6 @@ fi
 docker build -q -f "$HERE/Dockerfile" -t "$IMAGE" "$HERE" >>"$LOG" 2>&1 || { log "!! 镜像构建失败"; exit 4; }
 log "镜像已重建: $IMAGE"
 
-# 用同一个镜像重建容器（compose 文件在数据目录里）
 COMPOSE=$(ls /vol*/1000/docker2/mdc-ngi/docker-compose.yml "$HERE/docker-compose.yml" 2>/dev/null | head -1)
 if [ -n "$COMPOSE" ]; then
   ( cd "$(dirname "$COMPOSE")" && docker compose -p mdcngi up -d ) >>"$LOG" 2>&1
@@ -57,6 +56,6 @@ done
 STATE=$(docker exec -i "$NAME" python3 -c "import json,urllib.request;print(json.loads(urllib.request.urlopen('http://127.0.0.1:19217/api/license/status',timeout=10).read()).get('state'))" 2>/dev/null)
 log "重启后 state=${STATE:-未知}"
 case "$STATE" in
-  active) log "自动修复完成 ✅" ;;
+  active) log "自动修复完成 OK" ;;
   *) log "!! 修复后不是 active，人工介入" ;;
 esac

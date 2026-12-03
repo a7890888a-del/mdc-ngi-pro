@@ -4,12 +4,12 @@
 #   sudo ./scripts/install.sh                  # 自动
 #   sudo ./scripts/install.sh --build          # 强制本地构建
 #   sudo ./scripts/install.sh --dir /vol1/1000/docker2/mdc-ngi --port 19218
-#   sudo ./scripts/install.sh --image leolitaly/mdc-ngi:pro
+#   sudo ./scripts/install.sh --image leolitaly/mdc-ngi:pro --project mdcngi
 set -eu
 
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 BASE=${BASE:-leolitaly/mdc-ngi:latest}
-IMAGE=${MDC_IMAGE:-ghcr.io/example/mdc-ngi-pro:latest}
+IMAGE=${MDC_IMAGE:-ghcr.io/a7890888a-del/mdc-ngi-pro:latest}
 TARGET=$HERE
 PORT=${PORT:-19218}
 TZVAL=${TZ:-Asia/Shanghai}
@@ -25,7 +25,7 @@ while [ $# -gt 0 ]; do
     --image) IMAGE=$2; shift ;;
     --project) PROJECT=$2; shift ;;
     --no-up) UP=0 ;;
-    -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,9p' "$0"; exit 0 ;;
     *) echo "未知参数: $1"; exit 2 ;;
   esac
   shift
@@ -66,7 +66,7 @@ else
   if docker pull "$IMAGE" >/dev/null 2>&1; then
     say "拉取成功"
   else
-    say "拉取失败（ghcr 私有/未构建/token 未授权）→ 改为本地构建"
+    say "拉取失败（未公开/未构建/无权限）→ 改为本地构建"
     build_local
   fi
 fi
@@ -140,11 +140,11 @@ PY
 
   cat <<EOF
 
-$(printf '\033[32m✔\033[0m') 安装完成
+安装完成
    地址:   http://<本机IP>:$PORT
    容器:   $NAME
    数据:   $TARGET/data
    自检:   sudo $HERE/scripts/verify.sh
-   回滚:   把 $TARGET/docker-compose.yml 里 image 改回 $BASE 后 docker compose up -d
+   回滚:   把 $TARGET/docker-compose.yml 里的 image 改回 $BASE 后 docker compose up -d
 EOF
 fi

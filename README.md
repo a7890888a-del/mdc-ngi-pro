@@ -11,7 +11,7 @@
 ## 一键部署
 
 ```bash
-git clone https://github.com/<你的账号>/mdc-ngi-pro.git
+git clone https://github.com/a7890888a-del/mdc-ngi-pro.git
 cd mdc-ngi-pro
 cp .env.example .env      # 按需改端口/数据目录/时区
 docker compose up -d
@@ -21,11 +21,11 @@ docker compose up -d
 
 | 方式 | `.env` 里写 | 说明 |
 |---|---|---|
-| 预构建（最快） | `MDC_IMAGE=ghcr.io/<你的账号>/mdc-ngi-pro:latest` | 由 GitHub Actions 自动构建推送 |
+| 预构建（最快） | `MDC_IMAGE=ghcr.io/a7890888a-del/mdc-ngi-pro:latest` | 由 GitHub Actions 自动构建推送 |
 | 本地构建 | `MDC_IMAGE=leolitaly/mdc-ngi:pro` + 先跑 `./scripts/install.sh --build` | 需要机器上有 python3 |
 
 > ghcr 的包默认是**私有**：第一次 Actions 构建完成后，去
-> `https://github.com/users/<你的账号>/packages/container/mdc-ngi-pro/settings`
+> `https://github.com/users/a7890888a-del/packages/container/mdc-ngi-pro/settings`
 > 把 Visibility 改成 Public，否则别人（和你的 NAS）匿名拉取会 401 → `install.sh` 会自动退回本地构建。
 
 不想用 compose，也可以直接跑一键脚本（自动判断「拉镜像」还是「本地补丁构建」）：
